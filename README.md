@@ -57,7 +57,7 @@ Both libraries are part of **libbml**, licensed under **LGPLv3**.
 ### From Source
 
 ```bash
-git clone https://github.com/seagnal/bml
+git clone https://github.com/johaahn/bml
 cd libbml
 bash ./autogen.sh
 ./configure
@@ -66,15 +66,25 @@ sudo make install
 
 ### Python Bindings
 
+From PyPI:
+
 ```bash
-sudo python3 ./setup.py install
+pip install bml
 ```
+
+From source (requires a C++ compiler and the Boost.Python development package, e.g. `sudo apt-get install libboost-python-dev`):
+
+```bash
+pip install .
+```
+
+To build and upload a release to PyPI, publish a GitHub release; the `Publish to PyPI` workflow builds the sdist/wheel and uploads them using the `PYPI_API_TOKEN` secret.
 
 ### Octave/Matlab Bindings
 
 1. Checkout bml library from this Github:
 	
-	* ``git clone https://github.com/seagnal/bml.git``
+	* ``git clone https://github.com/johaahn/bml.git``
 2. Run `compile.m` from the `octave` folder in Octave/Matlab.
 	* Open Matlab at the bml root directory
 
