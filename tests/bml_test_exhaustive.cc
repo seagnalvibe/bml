@@ -26,6 +26,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
@@ -898,6 +899,28 @@ void test_string_ids(void) {
 	CHECK_THROWS(s.get("nope", 0, false));
 }
 
+void test_rust_interop(void) {
+	/* fixture produced by the Rust writer (see rust/tests/exhaustive.rs) */
+	std::ifstream is("rust/tests/fixtures/rust_tree.bml", std::ios::binary);
+	CHECK(is.good());
+	std::vector<char> buf((std::istreambuf_iterator<char>(is)),
+		std::istreambuf_iterator<char>());
+	CHECK(!buf.empty());
+
+	node_t r;
+	node_buffer_parser<std::shared_ptr> p(buf.data(), buf.size());
+	CHECK(r.from_parser(p) == EC_BML_SUCCESS);
+	CHECK(r.get_id() == 1234);
+	CHECK(r.get_data<uint32_t>() == 10);
+	CHECK(r.has_ext(1));
+	CHECK(r.get_ext<uint64_t>(1) == 0xDEADBEEFCAFEULL);
+	CHECK(r.get(1, 0, false)->get_data<uint32_t>() == 1);
+	CHECK(r.find(2).size() == 2);
+	CHECK(r.get(2, 0, false)->get_data<uint32_t>() == 2);
+	CHECK(r.get(2, 1, false)->get_data<uint32_t>() == 3);
+	CHECK(r.get(3, 0, false)->get(2, 0, false)->get_data<uint64_t>() == 42);
+}
+
 void test_dbg_list(void) {
 	int x = 0, y = 0;
 	f_node_dbg_push(&x);
@@ -944,6 +967,7 @@ static const test_case g_tests[] = {
 	{ "segment_writer_parser", test_segment_writer_parser },
 	{ "socket_loopback", test_socket_loopback },
 	{ "string_ids", test_string_ids },
+	{ "rust_interop", test_rust_interop },
 	{ "dbg_list", test_dbg_list },
 };
 
