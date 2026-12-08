@@ -83,6 +83,22 @@ pip install .
 
 To build and upload a release to PyPI, publish a GitHub release; the `Publish to PyPI` workflow builds the sdist/wheel and uploads them using the `PYPI_API_TOKEN` secret.
 
+### Rust Bindings
+
+The Rust crate lives in `rust/` and has **zero dependencies**. Use it as a path dependency in your `Cargo.toml`:
+
+```toml
+[dependencies]
+bml = { path = "path/to/bml/rust" }
+```
+
+Or build and test the crate directly:
+
+```bash
+cd rust
+cargo test
+```
+
 ### Octave/Matlab Bindings
 
 1. Checkout bml library from this Github:
@@ -390,19 +406,49 @@ Run `test_bml.m` in `octave/test/` for a complete working example.
 
 ### Rust
 
+The `bml` crate (`rust/`) is a DOM-style API with zero dependencies. It reads from and writes to any `std::io::Read` / `std::io::Write` stream (files, sockets, in-memory buffers).
+
 ```rust
-use bml::{read_node, Node};
+use bml::{read_node, write_node, Node};
 use std::fs::File;
 
-let mut node = Node::from_u64_id(1234);
-node.set_u64_data(10);
-node.add_child(Node::from_u64_id(1));
+// Build a node tree. IDs and data are raw bytes; helpers are provided for u64.
+let mut node = Node::from_u64_id(1234);   // id = 1234 as little-endian bytes
+node.set_u64_data(10);                    // data = 10 as little-endian bytes
 
+let mut child = Node::from_u64_id(1);
+child.set_u64_data(1);
+node.add_child(child);                    // returns &mut Node of the added child
+
+// IDs/data can also be arbitrary bytes (strings, structs, ...)
+let mut tagged = Node::new(b"my-tag".to_vec());
+tagged.data = b"raw payload".to_vec();
+node.add_child(tagged);
+
+// Extensions: auxiliary data keyed by a u8 id
+node.extensions.insert(3, 30000u64.to_le_bytes().to_vec());
+
+// Write to any Write stream (file, socket, Vec<u8>, ...)
 let mut file = File::create("/tmp/data.bml")?;
-node.to_writer(&mut file)?;
+node.to_writer(&mut file)?;               // or write_node(&node, &mut file)?
 
+// Read back: read_node returns Ok(Some(node)) per root node and Ok(None)
+// at a clean end of stream, so consecutive root nodes can be read in a loop
 let mut file = File::open("/tmp/data.bml")?;
-let read_back = read_node(&mut file)?.unwrap();
+while let Some(read_back) = read_node(&mut file)? {
+    println!("id={:?} data={:02x?} children={}",
+             read_back.id_u64(), read_back.data, read_back.children.len());
+    for child in read_back.children_with_id(&1u64.to_le_bytes()) {
+        println!("child data: {:?}", child.u64_data());
+    }
+}
+```
+
+A ready-made example dumps the tree of a BML file:
+
+```bash
+cd rust
+cargo run --example dump -- /tmp/data.bml
 ```
 
 Build and test the Rust crate with:
@@ -411,6 +457,20 @@ Build and test the Rust crate with:
 cd rust
 cargo test
 ```
+
+#### Rust API summary
+
+| Item | Description |
+|------|-------------|
+| `Node { id, data, extensions, children }` | Node struct; `id`/`data` are `Vec<u8>`, `extensions` a `BTreeMap<u8, Vec<u8>>`, `children` a `Vec<Node>` |
+| `Node::new(id: Vec<u8>)` | Create a node with a raw byte ID |
+| `Node::from_u64_id(id: u64)` | Create a node whose ID is a little-endian `u64` |
+| `node.id_u64()` | Interpret the ID as a little-endian `u64` (`None` if > 8 bytes) |
+| `node.set_u64_data(v)` / `node.u64_data()` | Set/read the payload as a little-endian `u64` |
+| `node.add_child(child)` | Append a child, returns `&mut Node` |
+| `node.children_with_id(&id)` | Iterate children with a given ID |
+| `node.to_writer(&mut w)` / `write_node(&node, &mut w)` | Serialize to any `Write` |
+| `read_node(&mut r)` | Parse one root node from any `Read`; `Ok(None)` at clean end of stream |
 
 ## Documentation
 
