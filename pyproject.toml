@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bml"
+version = "1.0"
+description = "BML (Binary Markup Language) core library with Python bindings"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "LGPL-2.1-only"}
+authors = [
+    {name = "Johann Baudy", email = "johaahn@gnu-log.net"},
+]
+keywords = ["bml", "binary", "markup", "serialization", "encoding", "parser"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Lesser General Public License v2 (LGPLv2)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C",
+    "Programming Language :: C++",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://github.com/seagnalvibe/bml"
+Repository = "https://github.com/seagnalvibe/bml"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+packages = ["bml_tools"]

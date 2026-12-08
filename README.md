@@ -66,9 +66,19 @@ sudo make install
 
 ### Python Bindings
 
+From PyPI:
+
 ```bash
-sudo python3 ./setup.py install
+pip install bml
 ```
+
+From source (requires a C++ compiler and the Boost.Python development package, e.g. `sudo apt-get install libboost-python-dev`):
+
+```bash
+pip install .
+```
+
+To build and upload a release to PyPI, publish a GitHub release; the `Publish to PyPI` workflow builds the sdist/wheel and uploads them using the `PYPI_API_TOKEN` secret.
 
 ### Octave/Matlab Bindings
 

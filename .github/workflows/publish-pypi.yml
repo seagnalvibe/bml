@@ -1,0 +1,41 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libboost-python-dev
+          python3 -m pip install --upgrade pip build twine
+
+      - name: Build sdist and wheel
+        run: python3 -m build
+
+      - name: Check distributions
+        run: python3 -m twine check dist/*
+
+      - name: Smoke test wheel
+        run: |
+          python3 -m pip install dist/*.whl
+          python3 -c "import bml; print('bml extension OK:', bml.__file__)"
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
