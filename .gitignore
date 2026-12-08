@@ -3,3 +3,10 @@ octave/*.mex
 python/build/
 python/build___.sh
 python/setup___.py
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+*.so
+/rust/target/
