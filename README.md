@@ -57,7 +57,7 @@ Both libraries are part of **libbml**, licensed under **LGPLv3**.
 ### From Source
 
 ```bash
-git clone https://github.com/seagnal/bml
+git clone https://github.com/johaahn/bml
 cd libbml
 bash ./autogen.sh
 ./configure
@@ -84,7 +84,7 @@ To build and upload a release to PyPI, publish a GitHub release; the `Publish to
 
 1. Checkout bml library from this Github:
 	
-	* ``git clone https://github.com/seagnal/bml.git``
+	* ``git clone https://github.com/johaahn/bml.git``
 2. Run `compile.m` from the `octave` folder in Octave/Matlab.
 	* Open Matlab at the bml root directory
 
