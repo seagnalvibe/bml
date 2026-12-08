@@ -1,0 +1,8 @@
+[package]
+name = "bml"
+version = "0.1.0"
+edition = "2021"
+description = "Binary Markup Language (BML) DOM-style reader and writer"
+license = "LGPL-2.1-or-later"
+
+[dependencies]

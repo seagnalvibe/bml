@@ -49,6 +49,7 @@ BML provides two libraries for reading/writing and manipulating BML data:
 
 1. **BML_NODE (C++)**: DOM-style API, loads the entire document into memory. Ideal for smaller documents.
 2. **SAB (C)**: SAX-style API, streams data for large documents.
+3. **bml (Rust)**: DOM-style API in `rust/`, with zero dependencies, reading from and writing to any `Read`/`Write` stream.
 
 Both libraries are part of **libbml**, licensed under **LGPLv3**.
 
@@ -196,6 +197,30 @@ fid = bml_open('test.dat', 'w');
 bml_write(fid, struct('id', 1, 'data', 'data1'));
 bml_write(fid, struct('id', 2, 'data', uint64(20000)));
 bml_close(fid);
+```
+
+### Rust
+
+```rust
+use bml::{read_node, Node};
+use std::fs::File;
+
+let mut node = Node::from_u64_id(1234);
+node.set_u64_data(10);
+node.add_child(Node::from_u64_id(1));
+
+let mut file = File::create("/tmp/data.bml")?;
+node.to_writer(&mut file)?;
+
+let mut file = File::open("/tmp/data.bml")?;
+let read_back = read_node(&mut file)?.unwrap();
+```
+
+Build and test the Rust crate with:
+
+```bash
+cd rust
+cargo test
 ```
 
 ## Documentation
